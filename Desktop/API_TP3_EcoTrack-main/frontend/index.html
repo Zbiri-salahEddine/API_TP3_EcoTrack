@@ -1,0 +1,335 @@
+﻿<!doctype html>
+<html lang="fr">
+
+<head>
+    <meta charset="utf-8">
+    <title>Environmental Hub</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="/frontend/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+
+<body>
+    <div class="background-animated">
+        <div class="gradient-orb orb-1"></div>
+        <div class="gradient-orb orb-2"></div>
+        <div class="gradient-orb orb-3"></div>
+    </div>
+
+    <header>
+        <div class="header-content">
+            <div class="logo-section">
+                <div class="logo-icon">🌍</div>
+                <div>
+                    <h1>Environmental Hub</h1>
+                    <p class="tagline">Surveillance Environnementale en Temps Réel</p>
+                </div>
+            </div>
+            <div id="api-status" class="badge muted">
+                <span class="status-dot"></span>
+                API: checking
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="panel glass-effect">
+            <div class="panel-icon">🔐</div>
+            <h2>Authentication</h2>
+            <div class="auth-grid">
+                <div class="auth-form">
+                    <div class="form-header">
+                        <span class="form-icon">👤</span>
+                        <h3>Sign In</h3>
+                    </div>
+                    <form id="login-form">
+                        <div class="input-group">
+                            <span class="input-icon">✉️</span>
+                            <input type="email" name="email" required placeholder="your@email.com">
+                        </div>
+                        <div class="input-group">
+                            <span class="input-icon">🔒</span>
+                            <input type="password" name="password" required placeholder="Password">
+                        </div>
+                        <button type="submit" class="btn-primary">
+                            <span>Login</span>
+                            <span class="btn-arrow">→</span>
+                        </button>
+                        <button type="button" id="logout-btn" class="btn-secondary">Logout</button>
+                    </form>
+                    <p id="login-feedback" class="feedback muted">Ready to login</p>
+                </div>
+
+                <div class="auth-form">
+                    <div class="form-header">
+                        <span class="form-icon">✨</span>
+                        <h3>New Account</h3>
+                    </div>
+                    <form id="register-form">
+                        <div class="input-group">
+                            <span class="input-icon">✉️</span>
+                            <input type="email" name="email" required placeholder="newuser@email.com">
+                        </div>
+                        <div class="input-group">
+                            <span class="input-icon">🔒</span>
+                            <input type="password" name="password" minlength="6" required placeholder="Password">
+                        </div>
+                        <div class="input-group">
+                            <span class="input-icon">👔</span>
+                            <select name="role">
+                                <option value="user" selected>User</option>
+                                <option value="admin">Admin</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn-primary">
+                            <span>Create Account</span>
+                            <span class="btn-arrow">→</span>
+                        </button>
+                    </form>
+                    <p id="register-feedback" class="feedback muted">Ready to register</p>
+                </div>
+            </div>
+            <div class="user-info">
+                <span class="user-icon">👤</span>
+                <div>
+                    <strong>Logged in as:</strong>
+                    <span id="current-user">None</span>
+                </div>
+            </div>
+        </div>
+        <div class="panel glass-effect admin-only" id="user-management" data-role="admin-only">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <div class="panel-icon">👥</div>
+                    <h2>User Management</h2>
+                </div>
+                <button id="refresh-users" class="btn-small">
+                    <span class="btn-icon">🔄</span>
+                    Refresh
+                </button>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Active</th>
+                            <th>Created</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="users-body">
+                        <tr>
+                            <td colspan="6" class="empty">Admin required</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="panel glass-effect">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <div class="panel-icon">📊</div>
+                    <h2>Indicators</h2>
+                </div>
+                <button id="refresh-indicators" class="btn-small">
+                    <span class="btn-icon">🔄</span>
+                    Refresh
+                </button>
+            </div>
+
+            <div class="filters">
+                <form id="filters-form">
+                    <div class="input-group">
+                        <span class="input-icon">🏷️</span>
+                        <select name="type">
+                            <option value="">All Types</option>
+                            <option value="air_quality">Air Quality</option>
+                            <option value="co2">CO₂</option>
+                            <option value="energy">Energy</option>
+                            <option value="waste">Waste</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <span class="input-icon">📍</span>
+                        <input type="number" name="zone_id" placeholder="Zone ID" min="1">
+                    </div>
+                    <div class="input-group">
+                        <span class="input-icon">📅</span>
+                        <input type="datetime-local" name="from_date">
+                    </div>
+                    <div class="input-group">
+                        <span class="input-icon">📅</span>
+                        <input type="datetime-local" name="to_date">
+                    </div>
+                    <div class="input-group">
+                        <span class="input-icon">#</span>
+                        <input type="number" name="limit" min="1" max="100" value="20" placeholder="Limit">
+                    </div>
+                </form>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Type</th>
+                            <th>Value</th>
+                            <th>Unit</th>
+                            <th>Date</th>
+                            <th>Zone</th>
+                            <th>Source</th>
+                        </tr>
+                    </thead>
+                    <tbody id="indicators-body">
+                        <tr>
+                            <td colspan="7" class="empty">No data</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="panel glass-effect">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <div class="panel-icon">📈</div>
+                        <h2>Averages</h2>
+                    </div>
+                    <button id="fetch-averages" class="btn-small">
+                        <span class="btn-icon">🔢</span>
+                        Calculate
+                    </button>
+                </div>
+                <form id="averages-form" class="filters">
+                    <div class="input-group">
+                        <span class="input-icon">🏷️</span>
+                        <select name="type">
+                            <option value="">All Types</option>
+                            <option value="air_quality">Air Quality</option>
+                            <option value="co2">CO₂</option>
+                            <option value="energy">Energy</option>
+                            <option value="waste">Waste</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <span class="input-icon">📍</span>
+                        <input type="number" name="zone_id" placeholder="Zone ID" min="1">
+                    </div>
+                </form>
+                <div class="table-container small">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Zone</th>
+                                <th>Type</th>
+                                <th>Average</th>
+                                <th>Unit</th>
+                                <th>Count</th>
+                            </tr>
+                        </thead>
+                        <tbody id="averages-body">
+                            <tr>
+                                <td colspan="5" class="empty">Waiting...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="chart-container">
+                    <canvas id="averages-chart"></canvas>
+                </div>
+            </div>
+
+            <div class="panel glass-effect">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <div class="panel-icon">📉</div>
+                        <h2>Trends</h2>
+                    </div>
+                    <button id="fetch-trend" class="btn-small">
+                        <span class="btn-icon">🔍</span>
+                        Calculate
+                    </button>
+                </div>
+                <form id="trend-form" class="filters">
+                    <div class="input-group">
+                        <span class="input-icon">🏷️</span>
+                        <select name="type" required>
+                            <option value="air_quality">Air Quality</option>
+                            <option value="co2">CO₂</option>
+                            <option value="energy">Energy</option>
+                            <option value="waste">Waste</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <span class="input-icon">📍</span>
+                        <input type="number" name="zone_id" placeholder="Zone ID" min="1">
+                    </div>
+                    <div class="input-group">
+                        <span class="input-icon">⏰</span>
+                        <select name="period">
+                            <option value="monthly">Monthly</option>
+                            <option value="weekly">Weekly</option>
+                            <option value="daily">Daily</option>
+                        </select>
+                    </div>
+                </form>
+                <div class="table-container small">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Period</th>
+                                <th>Average</th>
+                                <th>Unit</th>
+                                <th>Count</th>
+                            </tr>
+                        </thead>
+                        <tbody id="trend-body">
+                            <tr>
+                                <td colspan="4" class="empty">Waiting...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="chart-container">
+                    <canvas id="trend-chart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel glass-effect">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <div class="panel-icon">🔗</div>
+                    <h2>Data Sources</h2>
+                </div>
+                <button id="refresh-sources" class="btn-small">
+                    <span class="btn-icon">🔄</span>
+                    Refresh
+                </button>
+            </div>
+            <div class="sources-grid" id="sources-container">
+                <p class="empty">Loading sources...</p>
+            </div>
+        </div>
+
+    </main>
+
+    <footer>
+        <div class="footer-content">
+            <small>salah eddine zbiri - Environmental Hub © 2025</small>
+            <div class="footer-links">
+                <span>🌱 Made with care for our planet</span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/frontend/app.js" type="module"></script>
+</body>
+
+</html>

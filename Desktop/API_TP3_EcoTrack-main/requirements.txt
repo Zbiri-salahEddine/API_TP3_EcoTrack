@@ -1,0 +1,26 @@
+# FastAPI et serveur
+fastapi
+uvicorn[standard]
+
+# Base de données et ORM
+sqlalchemy
+alembic
+# Authentification
+python-jose[cryptography]
+passlib[bcrypt]
+python-multipart
+bcrypt
+# Validation
+pydantic
+pydantic-settings
+pydantic[email]
+# Requêtes HTTP pour ingestion
+httpx
+requests
+
+# Tests
+pytest
+pytest-asyncio
+
+# Variables d'environnement
+python-dotenv
