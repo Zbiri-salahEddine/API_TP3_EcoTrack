@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Data Sources - EcoTrack</title>
+  <link rel="stylesheet" href="/frontend/css/main.css">
+  <link rel="stylesheet" href="/frontend/css/sidebar.css">
+  <link rel="stylesheet" href="/frontend/css/components.css">
+</head>
+<body>
+  <main class="main-content">
+    <div class="content-wrapper">
+      <header class="page-header mb-lg">
+        <h1>🔗 Data Sources</h1>
+        <p class="text-muted">Environmental data providers and connections</p>
+      </header>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">
+            <span class="card-icon">📡</span>
+            Connected Sources
+          </h3>
+          <button id="refreshSources" class="btn btn-small btn-secondary">🔄 Refresh</button>
+        </div>
+        <div id="sourcesContainer" class="grid grid-2">
+          <div class="empty-state">
+            <div class="empty-state-icon">⏳</div>
+            <div class="empty-state-title">Loading sources...</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mt-lg">
+        <div class="card-header">
+          <h3 class="card-title">
+            <span class="card-icon">ℹ️</span>
+            About Data Sources
+          </h3>
+        </div>
+        <div class="grid grid-3">
+          <div class="stat-card">
+            <div class="stat-card-icon">🌍</div>
+            <div class="stat-card-label">OpenAQ</div>
+            <p class="text-muted" style="font-size: 0.875rem; margin-top: 0.5rem;">Global air quality data from hundreds of monitoring stations worldwide.</p>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-icon">🌤️</div>
+            <div class="stat-card-label">Open-Meteo</div>
+            <p class="text-muted" style="font-size: 0.875rem; margin-top: 0.5rem;">Historical and forecasted weather data for environmental analysis.</p>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-icon">🇫🇷</div>
+            <div class="stat-card-label">ADEME</div>
+            <p class="text-muted" style="font-size: 0.875rem; margin-top: 0.5rem;">French environmental data on energy consumption and waste management.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="/frontend/js/auth.js"></script>
+  <script src="/frontend/js/utils.js"></script>
+  <script src="/frontend/js/sidebar.js"></script>
+  <script>
+    const sourcesPage = {
+      async init() {
+        if (!authService.requireAuth()) return;
+        
+        document.getElementById('refreshSources')?.addEventListener('click', () => this.loadSources());
+        await this.loadSources();
+      },
+
+      async loadSources() {
+        try {
+          const response = await authService.authFetch(`${Utils.getApiBase()}/indicators/?limit=100`);
+          const data = await response.json();
+          
+          const sources = new Map();
+          data.forEach(item => {
+            if (item.source && item.source.id) {
+              sources.set(item.source.id, item.source);
+            }
+          });
+          
+          this.renderSources(Array.from(sources.values()));
+        } catch (error) {
+          Utils.handleApiError(error);
+        }
+      },
+
+      renderSources(sources) {
+        const container = document.getElementById('sourcesContainer');
+        
+        if (!sources || sources.length === 0) {
+          container.innerHTML = `
+            <div class="empty-state" style="grid-column: 1 / -1;">
+              <div class="empty-state-icon">📭</div>
+              <div class="empty-state-title">No data sources available</div>
+              <div class="empty-state-message">Data sources will appear here once indicators are added to the system.</div>
+            </div>
+          `;
+          return;
+        }
+        
+        container.innerHTML = sources.map(source => `
+          <div class="card">
+            <h4 style="margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+              <span style="font-size: 1.5rem;">🔗</span>
+              ${source.name}
+            </h4>
+            <div style="margin-bottom: 0.75rem;">
+              <strong style="color: var(--text-secondary); font-size: 0.875rem;">URL:</strong>
+              <a href="${source.url}" target="_blank" rel="noopener noreferrer" style="display: block; margin-top: 0.25rem; word-break: break-all; font-size: 0.875rem;">
+                ${source.url}
+              </a>
+            </div>
+            <div>
+              <strong style="color: var(--text-secondary); font-size: 0.875rem;">Description:</strong>
+              <p style="margin-top: 0.25rem; color: var(--text-muted); font-size: 0.875rem;">
+                ${source.description || 'No description available'}
+              </p>
+            </div>
+          </div>
+        `).join('');
+      }
+    };
+
+    document.addEventListener('DOMContentLoaded', () => sourcesPage.init());
+  </script>
+</body>
+</html>

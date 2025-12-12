@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Indicators - EcoTrack</title>
+  <link rel="stylesheet" href="/frontend/css/main.css">
+  <link rel="stylesheet" href="/frontend/css/sidebar.css">
+  <link rel="stylesheet" href="/frontend/css/components.css">
+</head>
+<body>
+  <main class="main-content">
+    <div class="content-wrapper">
+      <header class="page-header mb-lg">
+        <h1>📊 Environmental Indicators</h1>
+        <p class="text-muted">Monitor and manage environmental data</p>
+      </header>
+
+      <div class="filter-bar mb-lg">
+        <form id="filtersForm" class="filter-grid">
+          <div class="form-group">
+            <label class="form-label">Type</label>
+            <select name="type" class="form-select">
+              <option value="">All Types</option>
+              <option value="air_quality">Air Quality</option>
+              <option value="co2">CO₂</option>
+              <option value="energy">Energy</option>
+              <option value="waste">Waste</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Zone ID</label>
+            <input type="number" name="zone_id" class="form-input" placeholder="Filter by zone" min="1">
+          </div>
+          <div class="form-group">
+            <label class="form-label">From Date</label>
+            <input type="datetime-local" name="from_date" class="form-input">
+          </div>
+          <div class="form-group">
+            <label class="form-label">To Date</label>
+            <input type="datetime-local" name="to_date" class="form-input">
+          </div>
+        </form>
+        <div class="filter-actions">
+          <button id="applyFilters" class="btn btn-primary">Apply Filters</button>
+          <button id="resetFilters" class="btn btn-secondary">Reset</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">
+            <span class="card-icon">📋</span>
+            Indicators Data
+          </h3>
+          <button id="refreshBtn" class="btn btn-small btn-secondary">🔄 Refresh</button>
+        </div>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Type</th>
+                <th>Value</th>
+                <th>Unit</th>
+                <th>Timestamp</th>
+                <th>Zone</th>
+                <th>Source</th>
+              </tr>
+            </thead>
+            <tbody id="indicatorsBody">
+              <tr><td colspan="7" class="text-center text-muted">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="/frontend/js/auth.js"></script>
+  <script src="/frontend/js/utils.js"></script>
+  <script src="/frontend/js/sidebar.js"></script>
+  <script>
+    const indicatorsPage = {
+      async init() {
+        if (!authService.requireAuth()) return;
+        
+        this.setupEventListeners();
+        await this.loadIndicators();
+      },
+
+      setupEventListeners() {
+        document.getElementById('applyFilters')?.addEventListener('click', () => this.loadIndicators());
+        document.getElementById('resetFilters')?.addEventListener('click', () => {
+          document.getElementById('filtersForm').reset();
+          this.loadIndicators();
+        });
+        document.getElementById('refreshBtn')?.addEventListener('click', () => this.loadIndicators());
+      },
+
+      async loadIndicators() {
+        try {
+          const filters = Utils.getFormData(document.getElementById('filtersForm'));
+          const query = Utils.buildQuery({ ...filters, limit: 50 });
+          
+          const response = await authService.authFetch(`${Utils.getApiBase()}/indicators${query}`);
+          const indicators = await response.json();
+          
+          this.renderIndicators(indicators);
+        } catch (error) {
+          Utils.handleApiError(error);
+        }
+      },
+
+      renderIndicators(indicators) {
+        const tbody = document.getElementById('indicatorsBody');
+        
+        if (!indicators || indicators.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted">No indicators found</td></tr>';
+          return;
+        }
+        
+        tbody.innerHTML = indicators.map(item => `
+          <tr>
+            <td>${item.id}</td>
+            <td><span class="badge badge-info">${item.type}</span></td>
+            <td><strong>${item.value}</strong></td>
+            <td>${item.unit}</td>
+            <td class="text-muted">${Utils.formatDate(item.timestamp)}</td>
+            <td>${item.zone?.name || item.zone_id}</td>
+            <td>${item.source?.name || '—'}</td>
+          </tr>
+        `).join('');
+      }
+    };
+
+    document.addEventListener('DOMContentLoaded', () => indicatorsPage.init());
+  </script>
+</body>
+</html>

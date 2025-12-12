@@ -1,335 +1,344 @@
-﻿<!doctype html>
-<html lang="fr">
-
+﻿<!DOCTYPE html>
+<html lang="en">
 <head>
-    <meta charset="utf-8">
-    <title>Environmental Hub</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="stylesheet" href="/frontend/style.css">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - EcoTrack</title>
+  
+  <!-- CSS -->
+  <link rel="stylesheet" href="/frontend/css/main.css">
+  <link rel="stylesheet" href="/frontend/css/sidebar.css">
+  <link rel="stylesheet" href="/frontend/css/components.css">
 </head>
-
 <body>
-    <div class="background-animated">
-        <div class="gradient-orb orb-1"></div>
-        <div class="gradient-orb orb-2"></div>
-        <div class="gradient-orb orb-3"></div>
+  <!-- Sidebar will be loaded here by sidebar.js -->
+  
+  <!-- Main Content -->
+  <main class="main-content">
+    <div class="content-wrapper">
+      
+      <!-- Page Header -->
+      <header class="page-header mb-lg">
+        <h1>🏠 Dashboard</h1>
+        <p class="text-muted">Welcome to EcoTrack Environmental Monitoring System</p>
+      </header>
+
+      <!-- Authentication Section (when not logged in) -->
+      <div id="authSection" class="auth-section">
+        <div class="grid grid-2">
+          <!-- Login Card -->
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">
+                <span class="card-icon">🔐</span>
+                Sign In
+              </h3>
+            </div>
+            <form id="loginForm">
+              <div class="form-group">
+                <label class="form-label">Email</label>
+                <input type="email" name="email" class="form-input" placeholder="your@email.com" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Password</label>
+                <input type="password" name="password" class="form-input" placeholder="Enter password" required>
+              </div>
+              <button type="submit" class="btn btn-primary" style="width: 100%;">
+                Sign In
+              </button>
+            </form>
+            <div id="loginFeedback" class="mt-md"></div>
+          </div>
+
+          <!-- Register Card -->
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">
+                <span class="card-icon">✨</span>
+                Create Account
+              </h3>
+            </div>
+            <form id="registerForm">
+              <div class="form-group">
+                <label class="form-label">Email</label>
+                <input type="email" name="email" class="form-input" placeholder="your@email.com" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Password</label>
+                <input type="password" name="password" class="form-input" placeholder="Min. 6 characters" minlength="6" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Role</label>
+                <select name="role" class="form-select">
+                  <option value="user">User</option>
+                  <option value="admin">Admin</option>
+                </select>
+              </div>
+              <button type="submit" class="btn btn-primary" style="width: 100%;">
+                Create Account
+              </button>
+            </form>
+            <div id="registerFeedback" class="mt-md"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dashboard Content (when logged in) -->
+      <div id="dashboardContent" class="dashboard-content" style="display: none;">
+        
+        <!-- Stats Cards -->
+        <div class="stats-grid mb-lg">
+          <div class="stat-card">
+            <div class="stat-card-header">
+              <div>
+                <div class="stat-card-value" id="totalIndicators">0</div>
+                <div class="stat-card-label">Total Indicators</div>
+              </div>
+              <div class="stat-card-icon">📊</div>
+            </div>
+            <div class="stat-card-footer">
+              <span class="text-muted">Environmental data points</span>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-card-header">
+              <div>
+                <div class="stat-card-value" id="totalZones">0</div>
+                <div class="stat-card-label">Monitored Zones</div>
+              </div>
+              <div class="stat-card-icon">📍</div>
+            </div>
+            <div class="stat-card-footer">
+              <span class="text-muted">Active monitoring areas</span>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-card-header">
+              <div>
+                <div class="stat-card-value" id="totalSources">0</div>
+                <div class="stat-card-label">Data Sources</div>
+              </div>
+              <div class="stat-card-icon">🔗</div>
+            </div>
+            <div class="stat-card-footer">
+              <span class="text-muted">Connected sources</span>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-card-header">
+              <div>
+                <div class="stat-card-value" id="apiStatus">—</div>
+                <div class="stat-card-label">API Status</div>
+              </div>
+              <div class="stat-card-icon">⚡</div>
+            </div>
+            <div class="stat-card-footer">
+              <span class="text-muted">System health</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="card mb-lg">
+          <div class="card-header">
+            <h3 class="card-title">
+              <span class="card-icon">🚀</span>
+              Quick Actions
+            </h3>
+          </div>
+          <div class="grid grid-3">
+            <a href="/frontend/indicators.html" class="btn btn-secondary">
+              📊 View Indicators
+            </a>
+            <a href="/frontend/statistics.html" class="btn btn-secondary">
+              📈 View Statistics
+            </a>
+            <a href="/frontend/sources.html" class="btn btn-secondary">
+              🔗 Data Sources
+            </a>
+          </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">
+              <span class="card-icon">📋</span>
+              Recent Environmental Data
+            </h3>
+            <a href="/frontend/indicators.html" class="btn btn-small btn-secondary">View All</a>
+          </div>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Type</th>
+                  <th>Value</th>
+                  <th>Unit</th>
+                  <th>Zone</th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+              <tbody id="recentIndicators">
+                <tr>
+                  <td colspan="5" class="text-center text-muted">Loading...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
     </div>
+  </main>
 
-    <header>
-        <div class="header-content">
-            <div class="logo-section">
-                <div class="logo-icon">🌍</div>
-                <div>
-                    <h1>Environmental Hub</h1>
-                    <p class="tagline">Surveillance Environnementale en Temps Réel</p>
-                </div>
-            </div>
-            <div id="api-status" class="badge muted">
-                <span class="status-dot"></span>
-                API: checking
-            </div>
-        </div>
-    </header>
+  <!-- Scripts -->
+  <script src="/frontend/js/auth.js"></script>
+  <script src="/frontend/js/utils.js"></script>
+  <script src="/frontend/js/sidebar.js"></script>
+  
+  <script>
+    // Dashboard Page Logic
+    const dashboard = {
+      async init() {
+        this.setupAuthHandlers();
+        this.updateUI();
+        
+        // Listen to auth events
+        window.addEventListener('auth:login', () => this.handleLogin());
+        window.addEventListener('auth:logout', () => this.handleLogout());
+        
+        // If logged in, load data
+        if (authService.isAuthenticated()) {
+          await this.loadDashboardData();
+        }
+        
+        // Check API status
+        this.checkAPIStatus();
+      },
 
-    <main>
-        <div class="panel glass-effect">
-            <div class="panel-icon">🔐</div>
-            <h2>Authentication</h2>
-            <div class="auth-grid">
-                <div class="auth-form">
-                    <div class="form-header">
-                        <span class="form-icon">👤</span>
-                        <h3>Sign In</h3>
-                    </div>
-                    <form id="login-form">
-                        <div class="input-group">
-                            <span class="input-icon">✉️</span>
-                            <input type="email" name="email" required placeholder="your@email.com">
-                        </div>
-                        <div class="input-group">
-                            <span class="input-icon">🔒</span>
-                            <input type="password" name="password" required placeholder="Password">
-                        </div>
-                        <button type="submit" class="btn-primary">
-                            <span>Login</span>
-                            <span class="btn-arrow">→</span>
-                        </button>
-                        <button type="button" id="logout-btn" class="btn-secondary">Logout</button>
-                    </form>
-                    <p id="login-feedback" class="feedback muted">Ready to login</p>
-                </div>
+      setupAuthHandlers() {
+        // Login form
+        document.getElementById('loginForm')?.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const data = Utils.getFormData(e.target);
+          const feedback = document.getElementById('loginFeedback');
+          
+          try {
+            feedback.innerHTML = '<div class="alert alert-info"><div class="alert-message">Logging in...</div></div>';
+            await authService.login(data.email, data.password);
+            Utils.showToast('Login successful!', 'success');
+            e.target.reset();
+          } catch (error) {
+            feedback.innerHTML = `<div class="alert alert-error"><div class="alert-message">${error.message}</div></div>`;
+          }
+        });
 
-                <div class="auth-form">
-                    <div class="form-header">
-                        <span class="form-icon">✨</span>
-                        <h3>New Account</h3>
-                    </div>
-                    <form id="register-form">
-                        <div class="input-group">
-                            <span class="input-icon">✉️</span>
-                            <input type="email" name="email" required placeholder="newuser@email.com">
-                        </div>
-                        <div class="input-group">
-                            <span class="input-icon">🔒</span>
-                            <input type="password" name="password" minlength="6" required placeholder="Password">
-                        </div>
-                        <div class="input-group">
-                            <span class="input-icon">👔</span>
-                            <select name="role">
-                                <option value="user" selected>User</option>
-                                <option value="admin">Admin</option>
-                            </select>
-                        </div>
-                        <button type="submit" class="btn-primary">
-                            <span>Create Account</span>
-                            <span class="btn-arrow">→</span>
-                        </button>
-                    </form>
-                    <p id="register-feedback" class="feedback muted">Ready to register</p>
-                </div>
-            </div>
-            <div class="user-info">
-                <span class="user-icon">👤</span>
-                <div>
-                    <strong>Logged in as:</strong>
-                    <span id="current-user">None</span>
-                </div>
-            </div>
-        </div>
-        <div class="panel glass-effect admin-only" id="user-management" data-role="admin-only">
-            <div class="panel-header">
-                <div class="panel-title">
-                    <div class="panel-icon">👥</div>
-                    <h2>User Management</h2>
-                </div>
-                <button id="refresh-users" class="btn-small">
-                    <span class="btn-icon">🔄</span>
-                    Refresh
-                </button>
-            </div>
-            <div class="table-container">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Email</th>
-                            <th>Role</th>
-                            <th>Active</th>
-                            <th>Created</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody id="users-body">
-                        <tr>
-                            <td colspan="6" class="empty">Admin required</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
+        // Register form
+        document.getElementById('registerForm')?.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const data = Utils.getFormData(e.target);
+          const feedback = document.getElementById('registerFeedback');
+          
+          try {
+            feedback.innerHTML = '<div class="alert alert-info"><div class="alert-message">Creating account...</div></div>';
+            await authService.register(data.email, data.password, data.role);
+            
+            // Auto login
+            await authService.login(data.email, data.password);
+            Utils.showToast('Account created successfully!', 'success');
+            e.target.reset();
+          } catch (error) {feedback.innerHTML = `<div class="alert alert-error"><div class="alert-message">${error.message}</div></div>`;
+          }
+        });
+      },
 
-        <div class="panel glass-effect">
-            <div class="panel-header">
-                <div class="panel-title">
-                    <div class="panel-icon">📊</div>
-                    <h2>Indicators</h2>
-                </div>
-                <button id="refresh-indicators" class="btn-small">
-                    <span class="btn-icon">🔄</span>
-                    Refresh
-                </button>
-            </div>
+      updateUI() {
+        const authSection = document.getElementById('authSection');
+        const dashboardContent = document.getElementById('dashboardContent');
+        
+        if (authService.isAuthenticated()) {
+          authSection.style.display = 'none';
+          dashboardContent.style.display = 'block';
+        } else {
+          authSection.style.display = 'block';
+          dashboardContent.style.display = 'none';
+        }
+      },
 
-            <div class="filters">
-                <form id="filters-form">
-                    <div class="input-group">
-                        <span class="input-icon">🏷️</span>
-                        <select name="type">
-                            <option value="">All Types</option>
-                            <option value="air_quality">Air Quality</option>
-                            <option value="co2">CO₂</option>
-                            <option value="energy">Energy</option>
-                            <option value="waste">Waste</option>
-                        </select>
-                    </div>
-                    <div class="input-group">
-                        <span class="input-icon">📍</span>
-                        <input type="number" name="zone_id" placeholder="Zone ID" min="1">
-                    </div>
-                    <div class="input-group">
-                        <span class="input-icon">📅</span>
-                        <input type="datetime-local" name="from_date">
-                    </div>
-                    <div class="input-group">
-                        <span class="input-icon">📅</span>
-                        <input type="datetime-local" name="to_date">
-                    </div>
-                    <div class="input-group">
-                        <span class="input-icon">#</span>
-                        <input type="number" name="limit" min="1" max="100" value="20" placeholder="Limit">
-                    </div>
-                </form>
-            </div>
+      handleLogin() {
+        this.updateUI();
+        this.loadDashboardData();
+      },
 
-            <div class="table-container">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Type</th>
-                            <th>Value</th>
-                            <th>Unit</th>
-                            <th>Date</th>
-                            <th>Zone</th>
-                            <th>Source</th>
-                        </tr>
-                    </thead>
-                    <tbody id="indicators-body">
-                        <tr>
-                            <td colspan="7" class="empty">No data</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
+      handleLogout() {
+        this.updateUI();
+      },
 
-        <div class="stats-grid">
-            <div class="panel glass-effect">
-                <div class="panel-header">
-                    <div class="panel-title">
-                        <div class="panel-icon">📈</div>
-                        <h2>Averages</h2>
-                    </div>
-                    <button id="fetch-averages" class="btn-small">
-                        <span class="btn-icon">🔢</span>
-                        Calculate
-                    </button>
-                </div>
-                <form id="averages-form" class="filters">
-                    <div class="input-group">
-                        <span class="input-icon">🏷️</span>
-                        <select name="type">
-                            <option value="">All Types</option>
-                            <option value="air_quality">Air Quality</option>
-                            <option value="co2">CO₂</option>
-                            <option value="energy">Energy</option>
-                            <option value="waste">Waste</option>
-                        </select>
-                    </div>
-                    <div class="input-group">
-                        <span class="input-icon">📍</span>
-                        <input type="number" name="zone_id" placeholder="Zone ID" min="1">
-                    </div>
-                </form>
-                <div class="table-container small">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Zone</th>
-                                <th>Type</th>
-                                <th>Average</th>
-                                <th>Unit</th>
-                                <th>Count</th>
-                            </tr>
-                        </thead>
-                        <tbody id="averages-body">
-                            <tr>
-                                <td colspan="5" class="empty">Waiting...</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-                <div class="chart-container">
-                    <canvas id="averages-chart"></canvas>
-                </div>
-            </div>
+      async loadDashboardData() {
+        try {
+          // Load recent indicators
+          const response = await authService.authFetch(`${Utils.getApiBase()}/indicators/?limit=5`);
+          const indicators = await response.json();
+          this.renderRecentIndicators(indicators);
+          
+          // Update stats
+          document.getElementById('totalIndicators').textContent = Utils.formatNumber(indicators.length);
+          
+          // Count unique zones
+          const zones = new Set(indicators.map(i => i.zone_id));
+          document.getElementById('totalZones').textContent = zones.size;
+          
+          // Count sources
+          const sources = new Set(indicators.filter(i => i.source).map(i => i.source.id));
+          document.getElementById('totalSources').textContent = sources.size;
+          
+        } catch (error) {
+          console.error('Failed to load dashboard data:', error);
+        }
+      },
 
-            <div class="panel glass-effect">
-                <div class="panel-header">
-                    <div class="panel-title">
-                        <div class="panel-icon">📉</div>
-                        <h2>Trends</h2>
-                    </div>
-                    <button id="fetch-trend" class="btn-small">
-                        <span class="btn-icon">🔍</span>
-                        Calculate
-                    </button>
-                </div>
-                <form id="trend-form" class="filters">
-                    <div class="input-group">
-                        <span class="input-icon">🏷️</span>
-                        <select name="type" required>
-                            <option value="air_quality">Air Quality</option>
-                            <option value="co2">CO₂</option>
-                            <option value="energy">Energy</option>
-                            <option value="waste">Waste</option>
-                        </select>
-                    </div>
-                    <div class="input-group">
-                        <span class="input-icon">📍</span>
-                        <input type="number" name="zone_id" placeholder="Zone ID" min="1">
-                    </div>
-                    <div class="input-group">
-                        <span class="input-icon">⏰</span>
-                        <select name="period">
-                            <option value="monthly">Monthly</option>
-                            <option value="weekly">Weekly</option>
-                            <option value="daily">Daily</option>
-                        </select>
-                    </div>
-                </form>
-                <div class="table-container small">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Period</th>
-                                <th>Average</th>
-                                <th>Unit</th>
-                                <th>Count</th>
-                            </tr>
-                        </thead>
-                        <tbody id="trend-body">
-                            <tr>
-                                <td colspan="4" class="empty">Waiting...</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-                <div class="chart-container">
-                    <canvas id="trend-chart"></canvas>
-                </div>
-            </div>
-        </div>
+      renderRecentIndicators(indicators) {
+        const tbody = document.getElementById('recentIndicators');
+        
+        if (!indicators || indicators.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">No data available</td></tr>';
+          return;
+        }
+        
+        tbody.innerHTML = indicators.map(item => `
+          <tr>
+            <td><span class="badge badge-info">${item.type}</span></td>
+            <td><strong>${item.value}</strong></td>
+            <td>${item.unit}</td>
+            <td>${item.zone?.name || item.zone_id}</td>
+            <td class="text-muted">${Utils.formatDate(item.timestamp)}</td>
+          </tr>
+        `).join('');
+      },
 
-        <div class="panel glass-effect">
-            <div class="panel-header">
-                <div class="panel-title">
-                    <div class="panel-icon">🔗</div>
-                    <h2>Data Sources</h2>
-                </div>
-                <button id="refresh-sources" class="btn-small">
-                    <span class="btn-icon">🔄</span>
-                    Refresh
-                </button>
-            </div>
-            <div class="sources-grid" id="sources-container">
-                <p class="empty">Loading sources...</p>
-            </div>
-        </div>
+      async checkAPIStatus() {
+        try {
+          const response = await fetch(`${Utils.getApiBase()}/health`);
+          const statusEl = document.getElementById('apiStatus');
+          if (response.ok) {
+            statusEl.innerHTML = '<span class="badge badge-success">Online</span>';
+          } else {
+            statusEl.innerHTML = '<span class="badge badge-error">Error</span>';
+          }
+        } catch {
+          document.getElementById('apiStatus').innerHTML = '<span class="badge badge-error">Offline</span>';
+        }
+      }
+    };
 
-    </main>
-
-    <footer>
-        <div class="footer-content">
-            <small>salah eddine zbiri - Environmental Hub © 2025</small>
-            <div class="footer-links">
-                <span>🌱 Made with care for our planet</span>
-            </div>
-        </div>
-    </footer>
-
-    <script src="/frontend/app.js" type="module"></script>
+    // Initialize when DOM is ready
+    document.addEventListener('DOMContentLoaded', () => {
+      dashboard.init();
+    });
+  </script>
 </body>
-
 </html>

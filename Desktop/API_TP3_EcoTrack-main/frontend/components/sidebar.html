@@ -1,0 +1,96 @@
+<!-- Sidebar Navigation Component -->
+<aside class="sidebar" id="sidebar">
+  <!-- Sidebar Header -->
+  <div class="sidebar-header">
+    <a href="/frontend/index.html" class="sidebar-logo">
+      <div class="sidebar-logo-icon">🌍</div>
+      <div class="sidebar-logo-text">
+        <div class="sidebar-logo-title">EcoTrack</div>
+        <div class="sidebar-logo-subtitle">Environmental Hub</div>
+      </div>
+    </a>
+    <button class="sidebar-toggle" id="sidebarToggle">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+        <path fill-rule="evenodd" d="M3 5a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 10a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 15a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd" />
+      </svg>
+    </button>
+  </div>
+
+  <!-- Sidebar Navigation -->
+  <nav class="sidebar-nav">
+    <!-- Main Navigation -->
+    <div class="nav-section">
+      <div class="nav-section-title">Main</div>
+      <ul class="nav-list">
+        <li class="nav-item">
+          <a href="/frontend/index.html" class="nav-link" data-page="dashboard">
+            <span class="nav-link-icon">🏠</span>
+            <span class="nav-link-text">Dashboard</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="/frontend/indicators.html" class="nav-link" data-page="indicators">
+            <span class="nav-link-icon">📊</span>
+            <span class="nav-link-text">Indicators</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="/frontend/statistics.html" class="nav-link" data-page="statistics">
+            <span class="nav-link-icon">📈</span>
+            <span class="nav-link-text">Statistics</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="/frontend/sources.html" class="nav-link" data-page="sources">
+            <span class="nav-link-icon">🔗</span>
+            <span class="nav-link-text">Data Sources</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Admin Navigation -->
+    <div class="nav-section admin-only" style="display: none;">
+      <div class="nav-section-title">Administration</div>
+      <ul class="nav-list">
+        <li class="nav-item">
+          <a href="/frontend/users.html" class="nav-link" data-page="users">
+            <span class="nav-link-icon">👥</span>
+            <span class="nav-link-text">Users</span>
+            <span class="nav-link-admin-badge">Admin</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Sidebar Footer -->
+  <div class="sidebar-footer">
+    <!-- User Info -->
+    <div class="sidebar-user" id="sidebarUser">
+      <div class="sidebar-user-avatar" id="userAvatar">?</div>
+      <div class="sidebar-user-info">
+        <div class="sidebar-user-name" id="userName">Not logged in</div>
+        <div class="sidebar-user-role" id="userRole">Guest</div>
+      </div>
+    </div>
+
+    <!-- Logout Button -->
+    <button class="sidebar-logout-btn" id="sidebarLogout">
+      <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor">
+        <path fill-rule="evenodd" d="M3 3a1 1 0 00-1 1v12a1 1 0 102 0V4a1 1 0 00-1-1zm10.293 9.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L14.586 9H7a1 1 0 100 2h7.586l-1.293 1.293z" clip-rule="evenodd" />
+      </svg>
+      <span>Logout</span>
+    </button>
+  </div>
+</aside>
+
+<!-- Mobile Overlay -->
+<div class="mobile-overlay" id="mobileOverlay"></div>
+
+<!-- Mobile Menu Button -->
+<button class="mobile-menu-btn" id="mobileMenuBtn" style="display: none;">
+  <svg width="24" height="24" viewBox="0 0 20 20" fill="currentColor">
+    <path fill-rule="evenodd" d="M3 5a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 10a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 15a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd" />
+  </svg>
+</button>

@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Statistics - EcoTrack</title>
+  <link rel="stylesheet" href="/frontend/css/main.css">
+  <link rel="stylesheet" href="/frontend/css/sidebar.css">
+  <link rel="stylesheet" href="/frontend/css/components.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <main class="main-content">
+    <div class="content-wrapper">
+      <header class="page-header mb-lg">
+        <h1>📈 Statistics & Trends</h1>
+        <p class="text-muted">Analyze environmental data patterns</p>
+      </header>
+
+      <div class="grid grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">
+              <span class="card-icon">📊</span>
+              Averages
+            </h3>
+            <button id="calculateAverages" class="btn btn-small btn-primary">Calculate</button>
+          </div>
+          <form id="averagesForm" class="filter-grid mb-md">
+            <div class="form-group">
+              <label class="form-label">Type</label>
+              <select name="type" class="form-select">
+                <option value="">All Types</option>
+                <option value="air_quality">Air Quality</option>
+                <option value="co2">CO₂</option>
+                <option value="energy">Energy</option>
+                <option value="waste">Waste</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Zone ID</label>
+              <input type="number" name="zone_id" class="form-input" placeholder="Optional" min="1">
+            </div>
+          </form>
+          <div class="table-container small mb-md">
+            <table>
+              <thead>
+                <tr>
+                  <th>Zone</th>
+                  <th>Type</th>
+                  <th>Average</th>
+                  <th>Count</th>
+                </tr>
+              </thead>
+              <tbody id="averagesBody">
+                <tr><td colspan="4" class="text-center text-muted">No data</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="chart-container" style="height: 300px;">
+            <canvas id="averagesChart"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">
+              <span class="card-icon">📉</span>
+              Trends
+            </h3>
+            <button id="calculateTrend" class="btn btn-small btn-primary">Calculate</button>
+          </div>
+          <form id="trendForm" class="filter-grid mb-md">
+            <div class="form-group">
+              <label class="form-label">Type</label>
+              <select name="type" class="form-select" required>
+                <option value="air_quality">Air Quality</option>
+                <option value="co2">CO₂</option>
+                <option value="energy">Energy</option>
+                <option value="waste">Waste</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Period</label>
+              <select name="period" class="form-select">
+                <option value="monthly">Monthly</option>
+                <option value="weekly">Weekly</option>
+                <option value="daily">Daily</option>
+              </select>
+            </div>
+          </form>
+          <div class="table-container small mb-md">
+            <table>
+              <thead>
+                <tr>
+                  <th>Period</th>
+                  <th>Average</th>
+                  <th>Count</th>
+                </tr>
+              </thead>
+              <tbody id="trendBody">
+                <tr><td colspan="3" class="text-center text-muted">No data</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="chart-container" style="height: 300px;">
+            <canvas id="trendChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="/frontend/js/auth.js"></script>
+  <script src="/frontend/js/utils.js"></script>
+  <script src="/frontend/js/sidebar.js"></script>
+  <script>
+    const statisticsPage = {
+      charts: { averages: null, trend: null },
+
+      async init() {
+        if (!authService.requireAuth()) return;
+        
+        document.getElementById('calculateAverages')?.addEventListener('click', () => this.loadAverages());
+        document.getElementById('calculateTrend')?.addEventListener('click', () => this.loadTrend());
+      },
+
+      async loadAverages() {
+        try {
+          const filters = Utils.getFormData(document.getElementById('averagesForm'));
+          const query = Utils.buildQuery(filters);
+          
+          const response = await authService.authFetch(`${Utils.getApiBase()}/stats/averages${query}`);
+          const data = await response.json();
+          
+          this.renderAveragesTable(data);
+          this.renderAveragesChart(data);
+          Utils.showToast('Averages calculated', 'success');
+        } catch (error) {
+          Utils.handleApiError(error);
+        }
+      },
+
+      async loadTrend() {
+        try {
+          const filters = Utils.getFormData(document.getElementById('trendForm'));
+          const query = Utils.buildQuery(filters);
+          
+          const response = await authService.authFetch(`${Utils.getApiBase()}/stats/trend${query}`);
+          const data = await response.json();
+          
+          this.renderTrendTable(data);
+          this.renderTrendChart(data);
+          Utils.showToast('Trends calculated', 'success');
+        } catch (error) {
+          Utils.handleApiError(error);
+        }
+      },
+
+      renderAveragesTable(data) {
+        const tbody = document.getElementById('averagesBody');
+        if (!data || data.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted">No data</td></tr>';
+          return;
+        }
+        tbody.innerHTML = data.map(item => `
+          <tr>
+            <td>${item.zone_name}</td>
+            <td><span class="badge badge-info">${item.indicator_type}</span></td>
+            <td><strong>${item.average_value.toFixed(2)}</strong></td>
+            <td>${item.count}</td>
+          </tr>
+        `).join('');
+      },
+
+      renderTrendTable(data) {
+        const tbody = document.getElementById('trendBody');
+        if (!data || data.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="3" class="text-center text-muted">No data</td></tr>';
+          return;
+        }
+        tbody.innerHTML = data.map(item => `
+          <tr>
+            <td>${item.period}</td>
+            <td><strong>${item.average_value.toFixed(2)}</strong></td>
+            <td>${item.count}</td>
+          </tr>
+        `).join('');
+      },
+
+      renderAveragesChart(data) {
+        if (!data || data.length === 0) return;
+        
+        const ctx = document.getElementById('averagesChart');
+        if (this.charts.averages) this.charts.averages.destroy();
+        
+        this.charts.averages = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: data.map(item => `${item.zone_name} - ${item.indicator_type}`),
+            datasets: [{
+              label: 'Average Value',
+              data: data.map(item => item.average_value),
+              backgroundColor: 'rgba(16, 185, 129, 0.7)',
+              borderColor: 'rgba(16, 185, 129, 1)',
+              borderWidth: 2
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } }
+          }
+        });
+      },
+
+      renderTrendChart(data) {
+        if (!data || data.length === 0) return;
+        
+        const ctx = document.getElementById('trendChart');
+        if (this.charts.trend) this.charts.trend.destroy();
+        
+        this.charts.trend = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: data.map(item => item.period),
+            datasets: [{
+              label: 'Trend Average',
+              data: data.map(item => item.average_value),
+              borderColor: 'rgba(139, 92, 246, 1)',
+              backgroundColor: 'rgba(139, 92, 246, 0.1)',
+              borderWidth: 3,
+              fill: true,
+              tension: 0.4
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } }
+          }
+        });
+      }
+    };
+
+    document.addEventListener('DOMContentLoaded', () => statisticsPage.init());
+  </script>
+</body>
+</html>

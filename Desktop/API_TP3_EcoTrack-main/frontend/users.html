@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Management - EcoTrack</title>
+  <link rel="stylesheet" href="/frontend/css/main.css">
+  <link rel="stylesheet" href="/frontend/css/sidebar.css">
+  <link rel="stylesheet" href="/frontend/css/components.css">
+</head>
+<body>
+  <main class="main-content">
+    <div class="content-wrapper">
+      <header class="page-header mb-lg">
+        <h1>👥 User Management</h1>
+        <p class="text-muted">Manage system users and permissions</p>
+      </header>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">
+            <span class="card-icon">📋</span>
+            Users List
+          </h3>
+          <button id="refreshUsers" class="btn btn-small btn-secondary">🔄 Refresh</button>
+        </div>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Active</th>
+                <th>Created</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="usersBody">
+              <tr><td colspan="6" class="text-center text-muted">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="/frontend/js/auth.js"></script>
+  <script src="/frontend/js/utils.js"></script>
+  <script src="/frontend/js/sidebar.js"></script>
+  <script>
+    const usersPage = {
+      async init() {
+        if (!authService.requireAdmin()) return;
+        
+        document.getElementById('refreshUsers')?.addEventListener('click', () => this.loadUsers());
+        document.getElementById('usersBody')?.addEventListener('click', (e) => this.handleAction(e));
+        
+        await this.loadUsers();
+      },
+
+      async loadUsers() {
+        try {
+          const response = await authService.authFetch(`${Utils.getApiBase()}/users/?limit=100`);
+          const users = await response.json();
+          this.renderUsers(users);
+        } catch (error) {
+          Utils.handleApiError(error);
+        }
+      },
+
+      renderUsers(users) {
+        const tbody = document.getElementById('usersBody');
+        
+        if (!users || users.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted">No users found</td></tr>';
+          return;
+        }
+        
+        tbody.innerHTML = users.map(user => {
+          const isActive = !!user.is_active;
+          const targetRole = user.role === 'user' ? 'admin' : 'user';
+          
+          return `
+            <tr>
+              <td>${user.id}</td>
+              <td>${user.email}</td>
+              <td><span class="badge badge-${user.role === 'admin' ? 'info' : 'success'}">${user.role}</span></td>
+              <td><span class="badge badge-${isActive ? 'success' : 'error'}">${isActive ? 'Yes' : 'No'}</span></td>
+              <td class="text-muted">${Utils.formatDate(user.created_at)}</td>
+              <td class="action-buttons">
+                <button class="btn-action" data-action="role" data-id="${user.id}" data-role="${targetRole}">
+                  ${targetRole === 'admin' ? '⬆️ Promote' : '⬇️ Demote'}
+                </button>
+                <button class="btn-action" data-action="toggle" data-id="${user.id}" data-active="${isActive ? '0' : '1'}">
+                  ${isActive ? '🔴 Disable' : '🟢 Enable'}
+                </button>
+                <button class="btn-action danger" data-action="delete" data-id="${user.id}">
+                  🗑️ Delete
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      },
+
+      async handleAction(e) {
+        const button = e.target.closest('button[data-action]');
+        if (!button) return;
+        
+        const { action, id, role, active } = button.dataset;
+        
+        try {
+          if (action === 'role') {
+            await authService.authFetch(`${Utils.getApiBase()}/users/${id}`, {
+              method: 'PUT',
+              body: JSON.stringify({ role })
+            });
+            Utils.showToast(`User ${role === 'admin' ? 'promoted' : 'demoted'}`, 'success');
+          } else if (action === 'toggle') {
+            await authService.authFetch(`${Utils.getApiBase()}/users/${id}`, {
+              method: 'PUT',
+              body: JSON.stringify({ is_active: active === '1' })
+            });
+            Utils.showToast(`User ${active === '1' ? 'enabled' : 'disabled'}`, 'success');
+          } else if (action === 'delete') {
+            if (!Utils.confirm('Delete this user?')) return;
+            
+            await authService.authFetch(`${Utils.getApiBase()}/users/${id}`, {
+              method: 'DELETE'
+            });
+            Utils.showToast('User deleted', 'success');
+          }
+          
+          await this.loadUsers();
+        } catch (error) {
+          Utils.handleApiError(error);
+        }
+      }
+    };
+
+    document.addEventListener('DOMContentLoaded', () => usersPage.init());
+  </script>
+</body>
+</html>
